@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
+    <meta name="theme-color" content="#6366f1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="description" content="个人读书记录应用">
+    <title>我的书架 - 读书记录</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <span class="nav-logo">📚</span>
+                <span class="nav-title">我的书架</span>
+            </div>
+            
+            <ul class="nav-menu" id="navMenu">
+                <li>
+                    <a href="#home" class="nav-link active" data-page="home">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                        </svg>
+                        <span>书架</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#profile" class="nav-link" data-page="profile">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                        <span>我的</span>
+                    </a>
+                </li>
+            </ul>
+
+            <button class="nav-toggle" id="navToggle" aria-label="菜单">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- 主内容区域 -->
+    <main class="main-wrapper">
+        <!-- 书架页面 -->
+        <section class="page active" id="page-home">
+            <div class="page-header">
+                <h2 class="page-title">📖 我的书架</h2>
+                <p class="page-subtitle">记录你的阅读旅程</p>
+            </div>
+
+            <div class="container">
+                <!-- 统计信息卡片 -->
+                <section class="stats-section">
+                    <div class="stats-grid">
+                        <div class="stat-card" data-tooltip="你收藏的所有书籍">
+                            <div class="stat-icon">📚</div>
+                            <span class="stat-number" id="totalBooks">0</span>
+                            <span class="stat-label">总书籍数</span>
+                        </div>
+                        <div class="stat-card stat-success" data-tooltip="已读完的书籍数量">
+                            <div class="stat-icon">✅</div>
+                            <span class="stat-number" id="completedBooks">0</span>
+                            <span class="stat-label">已读完</span>
+                        </div>
+                        <div class="stat-card stat-warning" data-tooltip="正在阅读的书籍">
+                            <div class="stat-icon">📖</div>
+                            <span class="stat-number" id="readingBooks">0</span>
+                            <span class="stat-label">在读中</span>
+                        </div>
+                        <div class="stat-card stat-info" data-tooltip="所有书籍的平均阅读进度">
+                            <div class="stat-icon">📊</div>
+                            <span class="stat-number" id="avgProgress">0%</span>
+                            <span class="stat-label">平均进度</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 快速操作栏 -->
+                <section class="quick-actions">
+                    <button id="addBookBtn" class="btn btn-primary btn-large pulse-animation">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        添加新书
+                    </button>
+                    <button id="randomBookBtn" class="btn btn-secondary btn-large" title="随机推荐一本书">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="16 3 21 3 21 8"></polyline>
+                            <line x1="4" y1="20" x2="21" y2="3"></line>
+                            <polyline points="21 16 21 21 16 21"></polyline>
+                            <line x1="15" y1="15" x2="21" y2="21"></line>
+                            <line x1="4" y1="4" x2="9" y2="9"></line>
+                        </svg>
+                        随机推荐
+                    </button>
+                </section>
+
+                <!-- 添加/编辑书籍模态框 -->
+                <div id="bookModal" class="modal">
+                    <div class="modal-overlay" onclick="bookManager.closeModalFn()"></div>
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h2 id="modalTitle">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M12 5v14M5 12h14"/>
+                                </svg>
+                                添加新书
+                            </h2>
+                            <button class="close-btn" id="closeModal" aria-label="关闭">&times;</button>
+                        </div>
+                        
+                        <form id="bookForm" class="book-form">
+                            <input type="hidden" id="bookId">
+                            
+                            <div class="form-row">
+                                <div class="form-group form-group-half">
+                                    <label for="bookName">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                                            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                                        </svg>
+                                        书名 *
+                                    </label>
+                                    <input type="text" id="bookName" required placeholder="请输入书名" autocomplete="off">
+                                </div>
+
+                                <div class="form-group form-group-half">
+                                    <label for="author">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                            <circle cx="12" cy="7" r="4"></circle>
+                                        </svg>
+                                        作者 *
+                                    </label>
+                                    <input type="text" id="author" required placeholder="请输入作者" autocomplete="off">
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group form-group-half">
+                                    <label for="category">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                                        </svg>
+                                        分类
+                                    </label>
+                                    <select id="category">
+                                        <option value="文学小说">📖 文学小说</option>
+                                        <option value="科技编程">💻 科技编程</option>
+                                        <option value="历史传记">🏛️ 历史传记</option>
+                                        <option value="商业管理">💼 商业管理</option>
+                                        <option value="心理学">🧠 心理学</option>
+                                        <option value="其他">📁 其他</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group form-group-half">
+                                    <label for="progress">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <line x1="22" y1="12" x2="2" y2="12"></line>
+                                            <polyline points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polyline>
+                                        </svg>
+                                        阅读进度 (%)
+                                    </label>
+                                    <div class="progress-input-wrapper">
+                                        <div class="progress-track-container">
+                                            <input type="range" id="progressRange" min="0" max="100" value="0" class="progress-slider">
+                                            <div class="progress-track-bg"></div>
+                                            <div class="progress-track-fill"></div>
+                                            <div class="progress-thumb-bubble" id="progressBubble">0%</div>
+                                            <div class="progress-thumb" id="progressThumb"></div>
+                                        </div>
+                                        <input type="hidden" id="progress" value="0">
+                                        <div class="progress-quick-btns">
+                                            <button type="button" class="quick-preset-btn" data-value="0">未开始</button>
+                                            <button type="button" class="quick-preset-btn" data-value="25">25%</button>
+                                            <button type="button" class="quick-preset-btn" data-value="50">一半</button>
+                                            <button type="button" class="quick-preset-btn" data-value="75">75%</button>
+                                            <button type="button" class="quick-preset-btn" data-value="100">完成✓</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                        <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                        <polyline points="21 15 16 10 5 21"></polyline>
+                                    </svg>
+                                    封面图片
+                                </label>
+                                <div class="image-upload-area" id="imageUploadArea">
+                                    <input type="file" id="bookImage" accept="image/*" hidden>
+                                    <div class="image-upload-placeholder" id="imagePlaceholder">
+                                        <svg class="upload-icon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                            <polyline points="17 8 12 3 7 8"></polyline>
+                                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                                        </svg>
+                                        <p>点击或拖拽上传封面</p>
+                                        <span>支持 JPG、PNG、WebP，建议 595×842px</span>
+                                    </div>
+                                    <div class="image-preview-wrapper" id="imagePreviewWrapper" style="display:none;">
+                                        <img src="" alt="书籍封面" id="imagePreview" class="image-preview-img">
+                                        <button type="button" class="image-remove-btn" id="imageRemoveBtn">×</button>
+                                    </div>
+                                </div>
+                                <input type="hidden" id="bookImageData" value="">
+                                <small class="form-hint">图片会自动压缩存储，单张不超过 200KB</small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="notes">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                    </svg>
+                                    读书笔记
+                                </label>
+                                <textarea id="notes" rows="4" placeholder="记录你的读书心得、感悟和摘抄..."></textarea>
+                                <small class="form-hint">支持 Markdown 格式，最多 500 字</small>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                        <polyline points="20 6 9 17 4 12"></polyline>
+                                    </svg>
+                                    保存
+                                </button>
+                                <button type="button" class="btn btn-secondary" id="cancelBtn">取消</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- 筛选和搜索工具栏 -->
+                <section class="filter-toolbar">
+                    <div class="search-box">
+                        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <input type="text" id="searchInput" class="search-input" placeholder="搜索书名或作者...">
+                        <button class="search-clear" id="clearSearch" style="display: none;">✕</button>
+                    </div>
+                    
+                    <div class="filter-controls">
+                        <select id="filterCategory" class="filter-select">
+                            <option value="all">📂 全部分类</option>
+                            <option value="文学小说">📖 文学小说</option>
+                            <option value="科技编程">💻 科技编程</option>
+                            <option value="历史传记">🏛️ 历史传记</option>
+                            <option value="商业管理">💼 商业管理</option>
+                            <option value="心理学">🧠 心理学</option>
+                            <option value="其他">📁 其他</option>
+                        </select>
+                        
+                        <select id="filterStatus" class="filter-select">
+                            <option value="all">📊 全部状态</option>
+                            <option value="reading">📖 在读中</option>
+                            <option value="completed">✅ 已完成</option>
+                            <option value="not-started">⏸️ 未开始</option>
+                        </select>
+
+                        <div class="view-toggle">
+                            <button class="view-btn active" data-view="grid" title="网格视图">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="3" y="3" width="7" height="7"></rect>
+                                    <rect x="14" y="3" width="7" height="7"></rect>
+                                    <rect x="14" y="14" width="7" height="7"></rect>
+                                    <rect x="3" y="14" width="7" height="7"></rect>
+                                </svg>
+                            </button>
+                            <button class="view-btn" data-view="list" title="列表视图">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <line x1="8" y1="6" x2="21" y2="6"></line>
+                                    <line x1="8" y1="12" x2="21" y2="12"></line>
+                                    <line x1="8" y1="18" x2="21" y2="18"></line>
+                                    <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                                    <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                                    <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 排序选项 -->
+                <div class="sort-bar" id="sortBar">
+                    <span class="sort-label">排序：</span>
+                    <div class="sort-options">
+                        <button class="sort-btn active" data-sort="newest">最新添加</button>
+                        <button class="sort-btn" data-sort="oldest">最早添加</button>
+                        <button class="sort-btn" data-sort="name">书名 A-Z</button>
+                        <button class="sort-btn" data-sort="progress-desc">进度 ↓</button>
+                        <button class="sort-btn" data-sort="progress-asc">进度 ↑</button>
+                    </div>
+                </div>
+
+                <!-- 书籍列表 -->
+                <section class="books-section">
+                    <div class="books-header">
+                        <h3 class="section-title">书籍列表</h3>
+                        <span class="books-count" id="booksCount">显示 0 本书</span>
+                    </div>
+                    
+                    <div id="booksList" class="books-grid">
+                        <!-- 书籍卡片将通过 JavaScript 动态生成 -->
+                    </div>
+                    
+                    <div id="emptyState" class="empty-state" style="display: none;">
+                        <div class="empty-illustration">
+                            <svg width="120" height="120" viewBox="0 0 200 200" fill="none">
+                                <rect x="40" y="30" width="120" height="140" rx="10" fill="#f1f5f9" stroke="#e2e8f0" stroke-width="3"/>
+                                <rect x="50" y="45" width="100" height="8" rx="4" fill="#cbd5e1"/>
+                                <rect x="50" y="62" width="80" height="6" rx="3" fill="#e2e8f0"/>
+                                <rect x="50" y="76" width="90" height="6" rx="3" fill="#e2e8f0"/>
+                                <circle cx="100" cy="125" r="25" fill="#ddd6fe" stroke="#a78bfa" stroke-width="2"/>
+                                <path d="M92 125l6 6 12-12" stroke="#6366f1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <h3 class="empty-title">还没有添加任何书籍</h3>
+                        <p class="empty-description">点击上方"添加新书"按钮开始记录你的阅读之旅吧！</p>
+                        <button class="btn btn-primary" onclick="document.getElementById('addBookBtn').click()">
+                            立即添加第一本书
+                        </button>
+                    </div>
+
+                    <div id="noResults" class="empty-state" style="display: none;">
+                        <div class="empty-illustration">
+                            <svg width="100" height="100" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                                <line x1="8" y1="11" x2="14" y2="11"></line>
+                            </svg>
+                        </div>
+                        <h3 class="empty-title">没有找到匹配的书籍</h3>
+                        <p class="empty-description">尝试调整搜索关键词或筛选条件</p>
+                    </div>
+                </section>
+            </div>
+        </section>
+
+        <!-- 个人页面 -->
+        <section class="page" id="page-profile">
+            <div class="container">
+                <!-- 个人信息卡片 -->
+                <div class="profile-card">
+                    <div class="profile-header-bg"></div>
+                    <div class="profile-content">
+                        <div class="avatar-wrapper">
+                            <div class="avatar" id="userAvatar">
+                                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="12" cy="7" r="4"></circle>
+                                </svg>
+                            </div>
+                            <button class="edit-avatar-btn" id="editAvatarBtn" title="更换头像">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                                    <circle cx="12" cy="13" r="4"></circle>
+                                </svg>
+                            </button>
+                        </div>
+                        
+                        <div class="profile-info">
+                            <h2 class="profile-name" id="userName">阅读爱好者</h2>
+                            <p class="profile-bio" id="userBio">热爱阅读，享受知识带来的快乐 ✨</p>
+                            <div class="profile-meta">
+                                <span class="meta-item">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                                    </svg>
+                                    加入于 <span id="joinDate">今天</span>
+                                </span>
+                                <span class="meta-item">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                                    </svg>
+                                    连续阅读 <span id="streakDays">0</span> 天
+                                </span>
+                            </div>
+                        </div>
+
+                        <button class="btn btn-secondary edit-profile-btn" id="editProfileBtn">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                            </svg>
+                            编辑资料
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 编辑个人资料模态框 -->
+                <div id="profileModal" class="modal">
+                    <div class="modal-overlay" onclick="profileManager.closeModal()"></div>
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h2>编辑个人资料</h2>
+                            <button class="close-btn" onclick="profileManager.closeModal()">&times;</button>
+                        </div>
+                        
+                        <form id="profileForm" class="book-form">
+                            <div class="form-group">
+                                <label for="inputUserName">昵称</label>
+                                <input type="text" id="inputUserName" placeholder="请输入昵称" maxlength="20">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="inputUserBio">个性签名</label>
+                                <textarea id="inputUserBio" rows="3" placeholder="写点什么介绍自己吧..." maxlength="100"></textarea>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">保存</button>
+                                <button type="button" class="btn btn-secondary" onclick="profileManager.closeModal()">取消</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- 阅读统计图表 -->
+                <div class="stats-dashboard">
+                    <h3 class="dashboard-title">📊 阅读数据统计</h3>
+                    
+                    <div class="charts-grid">
+                        <!-- 分类分布 -->
+                        <div class="chart-card">
+                            <h4 class="chart-title">分类分布</h4>
+                            <div class="chart-container" id="categoryChart">
+                                <div class="category-bars" id="categoryBars"></div>
+                            </div>
+                        </div>
+
+                        <!-- 阅读状态分布 -->
+                        <div class="chart-card">
+                            <h4 class="chart-title">完成情况</h4>
+                            <div class="donut-chart-container">
+                                <svg class="donut-chart" viewBox="0 0 100 100" id="statusChart">
+                                    <circle cx="50" cy="50" r="40" fill="none" stroke="#e2e8f0" stroke-width="12"/>
+                                    <circle cx="50" cy="50" r="40" fill="none" stroke="#10b981" stroke-width="12"
+                                            stroke-dasharray="0 251.2" transform="rotate(-90 50 50)"
+                                            id="completedArc"/>
+                                    <circle cx="50" cy="50" r="40" fill="none" stroke="#6366f1" stroke-width="12"
+                                            stroke-dasharray="0 251.2" transform="rotate(-90 50 50)"
+                                            id="readingArc"/>
+                                    <text x="50" y="45" text-anchor="middle" class="donut-center-text" id="donutCenterText">0%</text>
+                                    <text x="50" y="60" text-anchor="middle" class="donut-center-subtext">已完成</text>
+                                </svg>
+                                <div class="chart-legend" id="statusLegend"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 月度阅读趋势 -->
+                    <div class="chart-card chart-full">
+                        <h4 class="chart-title">月度阅读趋势</h4>
+                        <div class="trend-donut-container" id="trendChart">
+                            <svg class="trend-donut-chart" viewBox="0 0 100 100" id="trendDonutSvg">
+                                <circle cx="50" cy="50" r="40" fill="none" stroke="#e2e8f0" stroke-width="10"/>
+                                <g id="trendArcs"></g>
+                                <text x="50" y="46" text-anchor="middle" class="donut-center-text" id="trendTotalText">0</text>
+                                <text x="50" y="60" text-anchor="middle" class="donut-center-subtext">本年新增</text>
+                            </svg>
+                            <div class="trend-legend" id="trendLegend"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 成就系统 -->
+                <div class="achievements-section">
+                    <h3 class="dashboard-title">🏆 成就徽章</h3>
+                    <div class="achievements-grid" id="achievementsGrid">
+                        <!-- 成就将通过 JS 动态生成 -->
+                    </div>
+                </div>
+
+                <!-- 最近活动 -->
+                <div class="activity-section">
+                    <h3 class="dashboard-title">🕐 最近动态</h3>
+                    <div class="activity-list" id="activityList">
+                        <div class="activity-item activity-empty">
+                            <p>暂无最近活动</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 数据管理 -->
+                <div class="data-management">
+                    <h3 class="dashboard-title">💾 数据管理</h3>
+                    <div class="data-actions">
+                        <button class="btn btn-secondary" id="exportDataBtn">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                            </svg>
+                            导出数据
+                        </button>
+                        <button class="btn btn-secondary" id="importDataBtn">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17 8 12 3 7 8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                            导入数据
+                        </button>
+                        <button class="btn btn-danger" id="clearDataBtn">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="3 6 5 6 21 6"></polyline>
+                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                            </svg>
+                            清空数据
+                        </button>
+                    </div>
+                    <input type="file" id="importFileInput" accept=".json" style="display: none;">
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 底部导航 (移动端) -->
+    <nav class="bottom-nav" id="bottomNav">
+        <a href="#home" class="bottom-nav-item active" data-page="home">
+            <svg class="bottom-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                <polyline points="9 22 9 12 15 12 15 22"></polyline>
+            </svg>
+            <span>书架</span>
+        </a>
+        <a href="#profile" class="bottom-nav-item" data-page="profile">
+            <svg class="bottom-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            <span>我的</span>
+        </a>
+    </nav>
+
+    <!-- Toast 容器 -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- 确认对话框 -->
+    <div id="confirmDialog" class="modal">
+        <div class="modal-overlay"></div>
+        <div class="modal-content modal-sm">
+            <div class="confirm-content">
+                <div class="confirm-icon" id="confirmIcon">⚠️</div>
+                <h3 class="confirm-title" id="confirmTitle">确认操作</h3>
+                <p class="confirm-message" id="confirmMessage">确定要执行此操作吗？</p>
+            </div>
+            <div class="form-actions">
+                <button class="btn btn-danger" id="confirmOk">确定</button>
+                <button class="btn btn-secondary" id="confirmCancel">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+</body>
+</html>
